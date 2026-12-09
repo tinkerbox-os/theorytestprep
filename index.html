@@ -297,6 +297,10 @@ details.welcome-features-wrap .welcome-features{margin:8px 0 4px;animation:fadeS
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<!-- Privacy-friendly usage analytics (GoatCounter). No cookies; unique visitors + pageviews.
+     Dashboard: https://theoryprepgib.goatcounter.com  (create free site once with code "theoryprepgib") -->
+<script data-goatcounter="https://theoryprepgib.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="container">
@@ -890,9 +894,11 @@ async function startFullPractice() {
     wrongQueue: [], mode: 'full', topic: null, mockFlags: []
   });
   saveState();
+  trackUsage('/mode/practice');
   showQuiz();
 }
 function continuePractice() {
+  trackUsage('/mode/continue');
   if (state.currentIdx >= state.currentQueue.length) {
     startNextRound();
   } else {
@@ -906,6 +912,7 @@ function startQuickQuiz() {
     mode: 'quick', roundNum: 0, topic: null, mockFlags: []
   });
   saveState();
+  trackUsage('/mode/quick-quiz');
   showQuiz();
 }
 function startMockTest() {
@@ -915,6 +922,7 @@ function startMockTest() {
     mode: 'mock', roundNum: 0, timerSeconds: MOCK_TIME, topic: null, mockFlags: []
   });
   saveState();
+  trackUsage('/mode/mock-test');
   showQuiz();
 }
 function startHardestQuestions() {
@@ -926,6 +934,7 @@ function startHardestQuestions() {
     mode: 'hardest', roundNum: 0, topic: null, mockFlags: []
   });
   saveState();
+  trackUsage('/mode/hardest');
   showQuiz();
 }
 function startTopicPractice(topicId) {
@@ -939,6 +948,7 @@ function startTopicPractice(topicId) {
   });
   saveState();
   closeTopicPicker();
+  trackUsage('/mode/topic/' + topicId);
   showQuiz();
 }
 function startBookmarkedReview() {
@@ -949,6 +959,7 @@ function startBookmarkedReview() {
     mode: 'bookmarked', roundNum: 0, topic: null, mockFlags: []
   });
   saveState();
+  trackUsage('/mode/bookmarked');
   showQuiz();
 }
 function startNextRound() {
@@ -1398,6 +1409,7 @@ function showComplete(allMastered) {
         : []
     });
     state.mockHistory = state.mockHistory.slice(-50);
+    trackUsage('/complete/' + (state.mode || 'practice'));
   }
   if (state.mode === 'mock') state.timerSeconds = null;
   // Clear current queue so "Continue" doesn't show a finished session
@@ -1573,6 +1585,7 @@ function startStudyMode() {
   studyIdx = 0;
   state.mode = 'study';
   saveState();
+  trackUsage('/mode/study');
   showScreen('study-screen');
   showStudyCard();
 }
@@ -1851,6 +1864,15 @@ function handleKeydown(e) {
 // (Implemented above via `if (!answered)` returning early for A-D.)
 
 document.addEventListener('keydown', handleKeydown);
+
+// ========== Usage analytics (GoatCounter) ==========
+function trackUsage(path) {
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ path: path, title: document.title });
+    }
+  } catch (_) { /* analytics must never break the app */ }
+}
 
 // ========== Init ==========
 initTheme();
